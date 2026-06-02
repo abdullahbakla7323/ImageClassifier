@@ -1,0 +1,301 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ImageClassifier.ViewModels"
+        xmlns:models="using:ImageClassifier.Models"
+        x:Class="ImageClassifier.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="🧠 ML Görüntü Sınıflandırıcı"
+        Width="920" Height="680"
+        MinWidth="750" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Background="#0D0D1A">
+
+  <Window.Styles>
+
+    <!-- ── Base TextBlock ─────────────────────────────────────────────── -->
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="#E8E8F0"/>
+      <Setter Property="FontFamily" Value="SF Pro Display, Segoe UI, Helvetica Neue, Arial"/>
+    </Style>
+
+    <!-- ── Card ─────────────────────────────────────────────────────── -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="#161628"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="BorderBrush" Value="#2A2A4A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="24"/>
+    </Style>
+
+    <!-- ── Primary Button ───────────────────────────────────────────── -->
+    <Style Selector="Button.primary">
+      <Setter Property="Background">
+        <Setter.Value>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#6C63FF" Offset="0"/>
+            <GradientStop Color="#8B5CF6" Offset="1"/>
+          </LinearGradientBrush>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Padding" Value="24,14"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background">
+        <Setter.Value>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Color="#7C73FF" Offset="0"/>
+            <GradientStop Color="#9B6CF6" Offset="1"/>
+          </LinearGradientBrush>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter">
+      <Setter Property="Opacity" Value="0.6"/>
+    </Style>
+
+    <!-- ── Secondary Button ─────────────────────────────────────────── -->
+    <Style Selector="Button.secondary">
+      <Setter Property="Background" Value="#1E1E35"/>
+      <Setter Property="Foreground" Value="#A0A0C0"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Padding" Value="20,12"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="BorderBrush" Value="#2A2A4A"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#252545"/>
+    </Style>
+
+    <!-- ── Rank Badge ─────────────────────────────────────────────── -->
+    <Style Selector="Border.rankBadge">
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+  </Window.Styles>
+
+  <!-- ── Root Layout ─────────────────────────────────────────────────────── -->
+  <Grid RowDefinitions="Auto,*,Auto" Margin="28">
+
+    <!-- ══ HEADER ══════════════════════════════════════════════════════════ -->
+    <StackPanel Grid.Row="0" Margin="0,0,0,22">
+      <TextBlock Text="🧠 ML Görüntü Sınıflandırıcı"
+                 FontSize="30" FontWeight="Bold"
+                 Foreground="White"/>
+      <TextBlock Text="MobileNetV2 · ImageNet 1000 Sınıf · MacBook Pro M3"
+                 FontSize="13" Opacity="0.45" Margin="0,5,0,0"/>
+    </StackPanel>
+
+    <!-- ══ MAIN CONTENT ════════════════════════════════════════════════════ -->
+    <Grid Grid.Row="1" ColumnDefinitions="360,*">
+
+      <!-- ── LEFT PANEL ─────────────────────────────────────────────────── -->
+      <Border Classes="card" Grid.Column="0" Margin="0,0,16,0">
+        <Grid RowDefinitions="*,Auto">
+
+          <!-- Image Drop Zone -->
+          <Border Grid.Row="0"
+                  Background="#0F0F22"
+                  CornerRadius="12"
+                  BorderBrush="#2A2A4A"
+                  BorderThickness="2"
+                  ClipToBounds="True"
+                  MinHeight="280"
+                  Margin="0,0,0,16">
+            <Panel>
+              <!-- Placeholder -->
+              <StackPanel IsVisible="{Binding !HasImage}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Spacing="12">
+                <TextBlock Text="🖼️" FontSize="56"
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="Resim seçmek için"
+                           FontSize="14" HorizontalAlignment="Center" Opacity="0.5"/>
+                <TextBlock Text="aşağıdaki butona tıklayın"
+                           FontSize="14" HorizontalAlignment="Center" Opacity="0.4"/>
+              </StackPanel>
+
+              <!-- Image Preview -->
+              <Image x:Name="PreviewImage"
+                     IsVisible="{Binding HasImage}"
+                     Stretch="UniformToFill"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"/>
+            </Panel>
+          </Border>
+
+          <!-- Buttons -->
+          <StackPanel Grid.Row="1" Spacing="10">
+            <Button Classes="secondary"
+                    Content="📁   Resim Seç"
+                    HorizontalAlignment="Stretch"
+                    Click="OnSelectImageClicked"/>
+
+            <Button x:Name="ClassifyBtn"
+                    Classes="primary"
+                    Content="🔍   Sınıflandır"
+                    IsEnabled="{Binding !IsLoading}"
+                    HorizontalAlignment="Stretch"
+                    Command="{Binding ClassifyCommand}"/>
+          </StackPanel>
+
+        </Grid>
+      </Border>
+
+      <!-- ── RIGHT PANEL ────────────────────────────────────────────────── -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,*">
+
+        <!-- Top Result Card -->
+        <Border Classes="card" Grid.Row="0" Margin="0,0,0,16">
+          <StackPanel Spacing="10">
+
+            <TextBlock Text="TAHMİN SONUCU"
+                       FontSize="11" FontWeight="SemiBold"
+                       Opacity="0.4" LetterSpacing="2"/>
+
+            <!-- Loading state -->
+            <TextBlock IsVisible="{Binding IsLoading}"
+                       Text="⏳  Yapay Zeka analiz ediyor…"
+                       FontSize="20" FontWeight="SemiBold"
+                       Foreground="#6C63FF"/>
+
+            <!-- No result yet -->
+            <TextBlock IsVisible="{Binding !HasResults}"
+                       Text="—"
+                       FontSize="32" FontWeight="Bold"
+                       Foreground="#2A2A4A"/>
+
+            <!-- Top prediction label -->
+            <TextBlock IsVisible="{Binding HasResults}"
+                       Text="{Binding TopLabel}"
+                       FontSize="32" FontWeight="Bold"
+                       Foreground="White"
+                       TextWrapping="Wrap"/>
+
+            <!-- Confidence bar -->
+            <Grid IsVisible="{Binding HasResults}"
+                  ColumnDefinitions="*,60" Margin="0,4,0,0">
+              <ProgressBar Grid.Column="0"
+                           Minimum="0" Maximum="1"
+                           Value="{Binding TopConfidence}"
+                           Height="12" CornerRadius="6"
+                           Background="#1A1A30"
+                           Foreground="#6C63FF"/>
+              <TextBlock Grid.Column="1"
+                         Text="{Binding ConfidenceText}"
+                         FontSize="17" FontWeight="Bold"
+                         Foreground="#6C63FF"
+                         Margin="10,0,0,0"
+                         VerticalAlignment="Center"/>
+            </Grid>
+
+            <!-- Error display -->
+            <Border IsVisible="{Binding HasError}"
+                    Background="#2D0A0A"
+                    CornerRadius="8"
+                    Padding="12,8"
+                    Margin="0,4,0,0">
+              <TextBlock Text="{Binding ErrorMessage}"
+                         Foreground="#FF6B6B"
+                         TextWrapping="Wrap"
+                         FontSize="13"/>
+            </Border>
+
+          </StackPanel>
+        </Border>
+
+        <!-- Top-5 List Card -->
+        <Border Classes="card" Grid.Row="1">
+          <StackPanel Spacing="6">
+
+            <TextBlock Text="TOP 5 TAHMİN"
+                       FontSize="11" FontWeight="SemiBold"
+                       Opacity="0.4" LetterSpacing="2"
+                       Margin="0,0,0,8"/>
+
+            <ItemsControl ItemsSource="{Binding Top5Results}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:PredictionResult">
+                  <Border Margin="0,3"
+                          Background="#0F0F22"
+                          CornerRadius="10"
+                          Padding="14,10">
+                    <Grid ColumnDefinitions="40,*,Auto">
+
+                      <!-- Rank -->
+                      <Border Grid.Column="0" Classes="rankBadge">
+                        <Border.Background>
+                          <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                            <GradientStop Color="#6C63FF" Offset="0"/>
+                            <GradientStop Color="#8B5CF6" Offset="1"/>
+                          </LinearGradientBrush>
+                        </Border.Background>
+                        <TextBlock Text="{Binding Rank}"
+                                   FontWeight="Bold" FontSize="14"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                      </Border>
+
+                      <!-- Category name -->
+                      <TextBlock Grid.Column="1"
+                                 Text="{Binding Label}"
+                                 FontSize="14" FontWeight="Medium"
+                                 Foreground="#D0D0E8"
+                                 VerticalAlignment="Center"
+                                 Margin="12,0,0,0"
+                                 TextTrimming="CharacterEllipsis"/>
+
+                      <!-- % score -->
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding Confidence, StringFormat={}{0:P1}}"
+                                 FontSize="13" FontWeight="SemiBold"
+                                 Foreground="#6C63FF"
+                                 VerticalAlignment="Center"/>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Empty state -->
+            <TextBlock IsVisible="{Binding !HasResults}"
+                       Text="Sınıflandırma sonuçları burada görünecek…"
+                       FontSize="13" Opacity="0.3"
+                       HorizontalAlignment="Center"
+                       Margin="0,24"/>
+
+          </StackPanel>
+        </Border>
+
+      </Grid>
+    </Grid>
+
+    <!-- ══ STATUS BAR ══════════════════════════════════════════════════════ -->
+    <Border Grid.Row="2"
+            Background="#12122A"
+            CornerRadius="10"
+            Padding="16,10"
+            Margin="0,16,0,0">
+      <TextBlock Text="{Binding StatusMessage}"
+                 FontSize="13" Opacity="0.6"
+                 HorizontalAlignment="Center"/>
+    </Border>
+
+  </Grid>
+</Window>
